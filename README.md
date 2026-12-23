@@ -8,35 +8,67 @@ Enter your location, date, and age to get an accurate map of when you should be 
 
 ## Setup
 
+1. Install it on [Windows](#windows), [Mac](#mac) or [Linux](#linux).
+2. Enter your computer's brightness if it asks (300 is usually fine for normal laptops/monitors)
+3. Type your city and set your age.
+4. Pop a melatonin pill 1 hour before bed, if needed.
+5. Get 15 minutes of morning sunlight each day to lock in your new circadian rhythm!
+
+If your screen doesn't report how bright it gets, you're asked for its peak brightness in nits. Look up your laptop or monitor's model to find it, or leave the number as it is. To change it later, run setup again on Windows, or choose **Screen brightness** from the app's icon on Mac and Linux.
+
+To update, install the [newest version](https://github.com/Zarch1000/Scotoperiod/releases/latest) over the old one. Your settings stay.
+
+### Windows
+
 Windows 10 or 11.
 
-1. Unzip this folder.
-2. Open **ScotoperiodSetup.exe** and press **Install**.
-3. Enter your computer's brightness if the installer didn't find it (300 is usually fine for normal laptops/monitors)
-4. Type your city and set your age.
-5. Pop a melatonin pill 1 hour before bed, if needed.
-6. Get 15 minutes of morning sunlight each day to lock in your new circadian rhythm!
-
-If your screen doesn't report how bright it gets, setup asks for its peak brightness in nits. Look up your laptop or monitor's model to find it, or leave it at 300. To change it later, run setup again.
+1. Download [**ScotoperiodSetup.exe**](https://github.com/Zarch1000/Scotoperiod/releases/latest/download/ScotoperiodSetup.exe).
+2. Open it and press **Install**.
 
 Windows may say it protected your PC, because the installer isn't signed. Choose **More info**, then **Run anyway**.
 
 To remove it, open Windows Settings, then **Apps**, then **Installed apps**.
 
+### Mac
+
+macOS 13 or newer, on Apple silicon or Intel.
+
+1. Download [**ScotoperiodSetup.dmg**](https://github.com/Zarch1000/Scotoperiod/releases/latest/download/ScotoperiodSetup.dmg) and open it.
+2. Drag **Scotoperiod** into **Applications**, then open it from there. If you're updating, quit the old one first.
+3. The first time, macOS blocks it, because the app isn't signed with a paid Apple account. Open **System Settings**, then **Privacy & Security**, scroll down, and choose **Open Anyway**.
+
+To remove it, turn off **Open at startup**, quit it, and drag it from Applications to the Trash.
+
+On some MacBooks with an M5 Pro or M5 Max, macOS ignores apps that color the built-in screen. Turning off **Automatically adjust brightness** in the Displays settings may help.
+
+### Linux
+
+Open a terminal and run:
+
+```sh
+curl -fsSL https://github.com/Zarch1000/Scotoperiod/releases/latest/download/ScotoperiodSetup.sh | sh
+```
+
+It installs for you alone, and asks for your password only if your system lacks the web view it needs. Then open **Scotoperiod** from your apps menu.
+
+It knows how to add what's missing on Ubuntu, Debian, Mint, Fedora, Arch and openSUSE. The screen changes on any X11 desktop, and on Wayland with GNOME, KDE Plasma, Sway, Hyprland and others that support wlr-gamma-control. Anywhere else, the app says it can't, and only the calculator works.
+
+To remove it, run `~/.local/bin/scotoperiod --uninstall`.
+
 ## Use
 
 The big **Auto** switch at the top decides who sets the light.
 
-- **Auto on:** your screen follows the place and age in the calculator. Its color and brightness move with the sun and your sleep times, and update by themselves every day. Looking at another date doesn't change your screen, which stays on today by Windows' clock. The calculator goes back to today when you reopen the window.
+- **Auto on:** your screen follows the place and age in the calculator. Its color and brightness move with the sun and your sleep times, and update by themselves every day. Looking at another date doesn't change your screen, which stays on today by your computer's clock. The calculator goes back to today when you reopen the window.
 - **Auto off:** you set the light, and it stays the same every day. The calculator is just for show. Click a line to add a point, drag to move it, right-click to remove it. Shift-drag moves the whole line. Ctrl+Z undoes.
 
 Also:
 
-- **Too dark?** Press **Ctrl+Alt+L** anywhere to pause the light, and again to resume.
+- **Too dark?** Press **Ctrl+Alt+L** anywhere (**Control+Option+L** on a Mac) to pause the light, and again to resume. If that does nothing on Linux, your desktop is using those keys or doesn't let apps listen for them: in its keyboard settings, add a shortcut that runs `~/.local/bin/scotoperiod --pause`.
 - **A place in another time zone** is followed at its own hours: 9 PM there is 9 PM on your clock.
-- Closing the window leaves it running next to the clock. Right-click its icon to quit.
+- Closing the window leaves it running. To quit, use its icon next to the clock, or in the menu bar on a Mac. Some Linux desktops don't show such icons: right-click Scotoperiod in the apps menu instead.
 
-Don't use f.lux, Iris, or Windows Night light while using this, as the tints will stack. If another app already controls the screen's color, Scotoperiod says so and waits for it to close.
+Don't use f.lux, Iris, Redshift, or your system's own Night Light or Night Shift while using this, as the tints will stack or fight. On Windows and some Linux desktops, if another app already controls the screen's color, Scotoperiod says so and waits for it to close.
 
 ## What goes online
 
@@ -170,10 +202,16 @@ Sun and color: Spencer (1971) for the sun's yearly path, Schlyter for its positi
 
 ## Build it yourself
 
-Needs [Node.js](https://nodejs.org) and the [.NET SDK](https://dotnet.microsoft.com/download).
+You don't have to build the installers to update them. Change the app, raise the version in `package.json`, and push to `main`. GitHub then builds and tests all three, and publishes them a few minutes later on the [Releases](https://github.com/Zarch1000/Scotoperiod/releases) page, where the links above always find the newest. If any of them fails, nothing is published, and the **Actions** tab says why. Without a new version number, they are tested but not published.
+
+To try the Windows and Linux ones before pushing, build them into the `out` folder. This needs [Node.js](https://nodejs.org) and the [.NET SDK](https://dotnet.microsoft.com/download).
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File build.ps1
 ```
 
+On a Mac, with Node.js and Apple's command line tools, run `npm ci && npm run build && sh mac/build.sh`.
+
 `npm run dev` opens the page on its own in a browser, without screen control.
+
+The page in `src` is the same everywhere. `windows`, `mac` and `linux` each hold a small app that shows it and colors the screen.

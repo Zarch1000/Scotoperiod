@@ -6,7 +6,8 @@ import * as E from './engine';
 
 const near = (a: number, b: number, tol: number, what: string) => assert.ok(Math.abs(a - b) <= tol, `${what}: ${a} vs ${b} (±${tol})`);
 const LONDON = { latitude: 51.5074, longitude: -0.1278 };
-const CHICAGO = { latitude: 41.85, longitude: -87.65 };
+// With its time zone, so these pass on a computer anywhere, GitHub's in UTC included.
+const CHICAGO = { latitude: 41.85, longitude: -87.65, timezone: 'America/Chicago' };
 const SCREEN: E.Screen = { nits: 300, backlight: 0.3, width: 34, height: 19, distance: 60 };
 
 test('sun position, Meeus example 25.a', () => {
