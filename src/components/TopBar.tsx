@@ -5,13 +5,14 @@ import { ScreenLight } from '../light/useScreenLight';
 import { Switch } from './Switch';
 
 /** Who sets the screen's light, the calculator or you, and the few controls that go with it. */
-export const TopBar: React.FC<{ light: ScreenLight; startup: boolean }> = ({ light, startup: atStart }) => {
+export const TopBar: React.FC<{ light: ScreenLight; startup: boolean; hotkey: string | null }> = ({ light, startup: atStart, hotkey }) => {
   const { plan, settings, setSettings, device } = light;
   const { auto: on, paused } = settings;
   const [startup, setStartup] = useState(atStart);
 
-  const status = device.blocked
-    ? 'Another app is tinting your screen. Close it to use this one.'
+  const { blocked } = device;
+  const status = blocked
+    ? blocked === true ? 'Another app is tinting your screen. Close it to use this one.' : blocked
     : paused
       ? 'Paused, so your screen is at full light.'
       : on
@@ -49,7 +50,7 @@ export const TopBar: React.FC<{ light: ScreenLight; startup: boolean }> = ({ lig
           <span
             id="auto-status"
             data-testid="auto-status"
-            className={`min-w-0 text-sm leading-snug ${device.blocked ? 'text-[#E5A93C]' : 'text-[#CBD5E1]'}`}
+            className={`min-w-0 text-sm leading-snug ${blocked ? 'text-[#E5A93C]' : 'text-[#CBD5E1]'}`}
           >
             {status}
           </span>
@@ -72,7 +73,7 @@ export const TopBar: React.FC<{ light: ScreenLight; startup: boolean }> = ({ lig
         <button
           type="button"
           onClick={() => setSettings({ ...settings, paused: !paused })}
-          title="Ctrl+Alt+L"
+          title={hotkey ?? undefined}
           data-testid="pause"
           className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-[#E6ECF5] bg-[#0C1018]/60 border border-[#3A4867] hover:border-[#5B7CFA] hover:text-white transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5B7CFA]"
         >

@@ -20,7 +20,7 @@ export default function App({ start }: { start: Start }) {
   const light = useScreenLight(start);
   const { name: locationLabel, latitude, longitude, timezone, age } = light.plan;
   const today = dayOfYearFor(light.now);
-  // null follows today, by Windows' clock
+  // null follows today, by the computer's clock
   const [pickedDay, setDayOfYear] = useState<number | null>(null);
   const dayOfYear = pickedDay ?? today;
   // Another date is only for a look: a new day or reopening the window goes back to today.
@@ -96,7 +96,7 @@ export default function App({ start }: { start: Start }) {
 
   return (
     <div className="min-h-screen bg-[#0B0E14] text-[#E6ECF5] flex flex-col">
-      <TopBar light={light} startup={start.startup} />
+      <TopBar light={light} startup={start.startup} hotkey={start.hotkey} />
 
       <main className="flex-1 max-w-[1380px] w-full mx-auto px-4 sm:px-6 py-5 sm:py-6 flex flex-col gap-5">
         {/* The calculator: location, date and age, the 24-hour dial, and the times */}

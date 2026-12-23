@@ -2,7 +2,9 @@ node_modules/
 dist/
 bin/
 obj/
-windows/out/
+out/
+ScotoperiodSetup.*
+__pycache__/
 Scotoperiod.zip
 original-sleep-time-calculator.zip
 .claude/

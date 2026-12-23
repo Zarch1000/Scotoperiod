@@ -1,0 +1,106 @@
+# Builds and tests the Windows, Mac and Linux installers whenever the app changes. If all three work
+# and package.json has a new version, they become a release, where the README's download links point.
+name: Installers
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'windows/**'
+      - 'mac/**'
+      - 'linux/**'
+      - 'index.html'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'vite.config.ts'
+      - 'build.ps1'
+      - '.github/**'
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:        # a newer push replaces a build that is still going
+  group: installers-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: {node-version: 24, cache: npm}
+      - uses: actions/setup-dotnet@v6
+        with: {dotnet-version: 10.0.x}
+      - run: npm ci
+      - run: npm run lint
+      - run: ./build.ps1
+      - name: Install, check and remove it
+        shell: pwsh
+        run: |
+          $setup = Start-Process out\ScotoperiodSetup.exe '--quiet' -Wait -PassThru
+          if ($setup.ExitCode) { throw "Setup failed: $($setup.ExitCode)" }
+          $app = "$env:LOCALAPPDATA\Programs\Scotoperiod"
+          $have = (Get-Item "$app\Scotoperiod.exe").VersionInfo.ProductVersion
+          $want = (Get-Content package.json | ConvertFrom-Json).version
+          if ($have -notlike "$want*") { throw "Version $have, not $want" }
+          Start-Process "$app\Uninstall.exe" '--uninstall --quiet' -Wait
+          if (Test-Path "$app\Scotoperiod.exe") { throw 'Not removed' }
+      - uses: actions/upload-artifact@v7
+        with: {name: windows, path: out/ScotoperiodSetup.exe, if-no-files-found: error}
+
+  linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: {node-version: 24, cache: npm}
+      - run: npm ci
+      - run: npm run build
+      - run: node linux/pack.mjs
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb x11-xserver-utils dbus desktop-file-utils shellcheck
+      - run: shellcheck linux/*.sh mac/*.sh .github/*.sh
+      - run: sh out/ScotoperiodSetup.sh && sh out/ScotoperiodSetup.sh --uninstall     # adds what it needs by itself
+      - run: sh linux/test.sh
+      - uses: actions/upload-artifact@v7
+        with: {name: linux, path: out/ScotoperiodSetup.sh, if-no-files-found: error}
+
+  mac:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: {node-version: 24, cache: npm}
+      - run: npm ci
+      - run: npm run build
+      - run: sh mac/build.sh
+      - name: Open it from the disk image and check it
+        run: |
+          hdiutil attach -quiet -mountpoint "$RUNNER_TEMP/disk" out/ScotoperiodSetup.dmg
+          cp -R "$RUNNER_TEMP/disk/Scotoperiod.app" "$RUNNER_TEMP/"
+          hdiutil detach -quiet "$RUNNER_TEMP/disk"
+          lipo -archs "$RUNNER_TEMP/Scotoperiod.app/Contents/MacOS/Scotoperiod"
+          SCOTOPERIOD_DATA="$RUNNER_TEMP/data" "$RUNNER_TEMP/Scotoperiod.app/Contents/MacOS/Scotoperiod" --check
+      - uses: actions/upload-artifact@v7
+        with: {name: mac, path: out/ScotoperiodSetup.dmg, if-no-files-found: error}
+
+  release:
+    needs: [windows, linux, mac]
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with: {path: new, merge-multiple: true}
+      - run: sh .github/release.sh
+        env:
+          GH_TOKEN: ${{ github.token }}

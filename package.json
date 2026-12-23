@@ -1,12 +1,12 @@
 {
   "name": "scotoperiod",
   "private": true,
-  "version": "1.4.1",
+  "version": "1.5.0",
   "type": "module",
   "scripts": {
     "dev": "vite --port=3000 --host=127.0.0.1",
     "build": "vite build",
-    "test": "tsx --test src/lib/chronobiology.test.ts src/light/engine.test.ts",
+    "test": "tsx --test src/lib/chronobiology.test.ts src/light/engine.test.ts src/light/bridge.test.ts",
     "lint": "tsc --noEmit"
   },
   "dependencies": {

@@ -13,7 +13,8 @@
     <AppConfig>$(MSBuildThisFileDirectory)App.config</AppConfig>
     <ApplicationIcon>$(MSBuildThisFileDirectory)scotoperiod.ico</ApplicationIcon>
     <DebugType>none</DebugType>
-    <Version>1.4.1</Version>
+    <!-- package.json has the one version number that every installer uses. -->
+    <Version>$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)..\package.json')), '"version": "([^"]+)"').Groups[1].Value)</Version>
     <Product>Scotoperiod</Product>
     <Company>Scotoperiod</Company>
     <NoWarn>$(NoWarn);WFO0003;NU1701</NoWarn>

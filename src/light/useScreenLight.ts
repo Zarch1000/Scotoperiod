@@ -99,7 +99,7 @@ export function useScreenLight(start: Start) {
     [plan, today]
   );
 
-  // Windows can report no screen at all while the display is off or the app is hidden.
+  // The system can report no screen at all while the display is off or the app is hidden.
   const { width: w, height: h } = window.screen.width > 0 ? window.screen : { width: 16, height: 9 };
   const screen = useMemo<Screen>(() => {
     const cm = (device.inches ?? 15.6) * 2.54;
@@ -119,7 +119,7 @@ export function useScreenLight(start: Start) {
 
   useEffect(() => {
     if (dragging) return;
-    const timer = window.setTimeout(() => {
+    const push = () => {
       const t0 = today, tomorrow = startOfDay(1).getTime(), step = STEP * 6e4, rgb: number[] = [];
       for (let ms = t0; ms <= t0 + 2 * 864e5; ms += step) {
         const d = new Date(ms), m = d.getHours() * 60 + d.getMinutes();
@@ -127,7 +127,10 @@ export function useScreenLight(start: Start) {
         for (const v of tint(AXIS.t.fromU(at(l.t, m)), AXIS.b.fromU(at(l.b, m)))) rgb.push(+v.toFixed(4));
       }
       send({ type: 'schedule', t0, step, rgb });
-    }, 40);
+    };
+    // Opened at login there is no window yet, and WebKit holds back the timers of a hidden page.
+    if (document.hidden) return push();
+    const timer = window.setTimeout(push, 40);
     return () => window.clearTimeout(timer);
   }, [lines, dragging, today]);
 

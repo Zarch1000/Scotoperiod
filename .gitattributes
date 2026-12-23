@@ -1,0 +1,8 @@
+# Text is kept with plain line endings. Shell scripts and Python break on Linux and Mac otherwise,
+# even when they are checked out on Windows first.
+* text=auto
+*.sh text eol=lf
+*.py text eol=lf
+*.swift text eol=lf
+
+*.ico binary
