@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="..\Common.props" />
+  <PropertyGroup>
+    <AssemblyName>ScotoperiodSetup</AssemblyName>
+    <RootNamespace>Scotoperiod.Setup</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- The finished app, zipped by build.ps1 -->
+    <EmbeddedResource Include="..\out\app.zip" LogicalName="app.zip" />
+    <Reference Include="System.IO.Compression" />
+    <Reference Include="System.Net.Http" />
+    <Reference Include="Microsoft.CSharp" />
+  </ItemGroup>
+</Project>

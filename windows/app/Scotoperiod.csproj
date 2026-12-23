@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="..\Common.props" />
+  <PropertyGroup>
+    <AssemblyName>Scotoperiod</AssemblyName>
+    <RootNamespace>Scotoperiod</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- The page, built by Vite -->
+    <EmbeddedResource Include="..\..\dist\**\*" LogicalName="page/$([System.String]::Copy('%(RecursiveDir)').Replace('\','/'))%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\scotoperiod.ico" LogicalName="scotoperiod.ico" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4402.50" />
+    <Reference Include="System.Web.Extensions" />
+  </ItemGroup>
+</Project>

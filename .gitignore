@@ -1,0 +1,11 @@
+node_modules/
+dist/
+bin/
+obj/
+windows/out/
+Scotoperiod.zip
+original-sleep-time-calculator.zip
+.claude/
+.DS_Store
+*.log
+.env*

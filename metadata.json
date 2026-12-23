@@ -1,0 +1,6 @@
+{
+  "name": "Scotoperiod — Ancestral & Circadian Sleep Instrument",
+  "description": "An interactive chronobiology and ancestral sleep timing instrument derived from hunter-gatherer actigraphy, historical Northern European winter records, and lifespan circadian biology.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
